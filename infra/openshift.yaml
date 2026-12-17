@@ -26,6 +26,9 @@ spec:
           # TODO: Update image to your image
           image: quay.io/schepersdae/alm-workshop
           imagePullPolicy: Always
+          env:
+            - name: DEFAULT_SWEATER_SCORE
+              value: "5"
           ports:
             - containerPort: 3000
               protocol: TCP

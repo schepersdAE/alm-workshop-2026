@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"log/slog"
 	"net/http"
+	"os"
 )
 
 func defaultHandler(w http.ResponseWriter, r *http.Request) {
@@ -19,6 +20,13 @@ func defaultHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func main() {
+	score, err := defaultSweaterScoreFromEnv()
+	if err != nil {
+		slog.Error("Invalid default sweater score", "error", err)
+		os.Exit(1)
+	}
+	workshop.SweaterScore = score
+
 	http.HandleFunc("/", defaultHandler)
 	// Default endpoint that we can use for Kubernetes health checks
 	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
