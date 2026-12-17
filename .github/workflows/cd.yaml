@@ -1,9 +1,10 @@
 name: Release Application
 
 on:
-  push:
-    branches:
-      - main
+  workflow_run:
+    workflows: ["Golang Docker Build"]
+    types:
+      - completed
 
 env:
   OPENSHIFT_SERVER_URL: https://api.rm1.0a51.p1.openshiftapps.com:6443
@@ -11,6 +12,7 @@ env:
 
 jobs:
   deploy:
+    if: ${{ github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'release' || github.event.workflow_run.head_branch == 'main') }}
     environment: development
     runs-on: ubuntu-latest
     steps:
@@ -32,3 +34,16 @@ jobs:
 
       - name: Apply Openshift YAML
         run: oc apply -f infra/openshift.yaml
+
+      - name: Deploy built image
+        env:
+          BUILD_EVENT: ${{ github.event.workflow_run.event }}
+          BUILD_REF: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          if [ "$BUILD_EVENT" = "release" ]; then
+            image_tag="${BUILD_REF#v}"
+          else
+            image_tag="main"
+          fi
+          oc set image deployment/dev-alm-workshop-2026-app \
+            workshop=quay.io/schepersdae/alm-workshop:"$image_tag"
