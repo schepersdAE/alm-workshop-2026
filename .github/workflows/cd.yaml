@@ -26,9 +26,9 @@ jobs:
       - name: Login OpenShift
         uses: redhat-actions/oc-login@v2
         with:
-          openshift_server_url: ${{ vars.OPENSHIFT_SERVER_URL }}
+          openshift_server_url: ${{ env.OPENSHIFT_SERVER_URL }}
           openshift_token: ${{ secrets.OPENSHIFT_TOKEN }}
-          namespace: ${{ vars.OPENSHIFT_NAMESPACE }}
+          namespace: ${{ env.OPENSHIFT_NAMESPACE }}
 
       - name: Apply Openshift YAML
         run: oc apply -f infra/openshift.yaml
